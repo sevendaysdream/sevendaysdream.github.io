@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2C3E50">
+<title>《七日黄粱》· 第二关 · 浮金城</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --metal: #8899AA;
+    --red: #E53935;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+  body {
+    font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', sans-serif;
+    color: #E8E8E8;
+    background: linear-gradient(180deg, #2C3E50 0%, #1A252F 100%) fixed;
+    min-height: 100vh; min-height: 100svh;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+    user-select: none; -webkit-user-select: none;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ===== 顶部 ===== */
+  .top-bar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 10px 8px;
+    background: rgba(26, 37, 47, 0.85);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .top-title { font-size: 14px; font-weight: 700; white-space: nowrap; color: #FFDAB9; }
+  .escape-wrap { flex: 1; height: 12px; background: rgba(0,0,0,0.35); border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,215,0,0.3); }
+  .escape-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #B8860B, #FFD700); border-radius: 999px; transition: width 0.3s ease; }
+  .escape-wrap.low .escape-fill { background: linear-gradient(90deg, #B71C1C, var(--red)); animation: dangerFlash 0.7s ease infinite; }
+  @keyframes dangerFlash { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.7); } }
+  .escape-wrap.gain .escape-fill { background: linear-gradient(90deg, #2E7D32, #66BB6A); animation: gainFlash 0.6s ease; }
+  @keyframes gainFlash { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.9); } }
+  .mute-btn { width: 34px; height: 34px; font-size: 16px; border: 1px solid rgba(255,255,255,0.25); border-radius: 50%; background: rgba(255,255,255,0.12); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+  /* ===== 上层像素区 ===== */
+  .pixel-area { text-align: center; margin-top: 6px; }
+  .fix-label {
+    display: inline-block;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px; color: #FFD700;
+    background: rgba(0,0,0,0.4);
+    padding: 6px 12px; border-radius: 6px;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .route-canvas {
+    display: block; margin: 0 auto;
+    width: min(96vw, 360px); height: auto;
+    image-rendering: pixelated;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+  body.shake { animation: shake 0.35s ease; }
+  @keyframes shake { 0%,100%{transform:translate(0)} 20%{transform:translate(-6px,2px)} 40%{transform:translate(5px,-2px)} 60%{transform:translate(-4px,1px)} 80%{transform:translate(4px,-1px)} }
+
+  /* ===== 牌阵 ===== */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: min(92vw, 300px);
+    margin: 12px auto 0;
+    perspective: 900px;
+  }
+  .card {
+    aspect-ratio: 65 / 80;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .card-inner {
+    position: absolute; inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.4s ease-in-out;
+  }
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-back {
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0 4px, transparent 4px 8px),
+      linear-gradient(160deg, #93A4B5, #7E8FA0);
+    border: 2px solid #A6B7C8;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .card-back::before {
+    content: '⚙';
+    font-size: 22px;
+    color: rgba(255,255,255,0.35);
+  }
+  .card-front {
+    background: #F5F5F5;
+    border: 2px solid #B0BEC5;
+    transform: rotateY(180deg);
+  }
+  .card-front span { font-size: 36px; line-height: 1; }
+  .card.glow .card-inner { box-shadow: 0 0 18px 4px rgba(255,215,0,0.7); border-radius: 8px; }
+  .card.matched .card-inner { animation: fadeOut 0.5s ease forwards; }
+  @keyframes fadeOut { to { opacity: 0; transform: rotateY(180deg) scale(0.8); } }
+  .card.shake .card-inner { animation: cardShake 0.35s ease; }
+  @keyframes cardShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 50%{transform:translateX(5px)} 75%{transform:translateX(-5px)} }
+
+  /* ===== NPC ===== */
+  .npc {
+    position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%);
+    z-index: 20; display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  }
+  .robot {
+    width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.25);
+    background: #1F2A33;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    animation: bob 3s ease-in-out infinite;
+  }
+  .robot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  .gear-counter {
+    margin-top: 6px; background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,215,0,0.35);
+    color: #FFD700; border-radius: 999px; padding: 4px 12px;
+    font-size: 14px; font-weight: 700;
+  }
+  .speech-bubble {
+    position: absolute; bottom: 108px; left: 50%; transform: translateX(-50%) translateY(8px);
+    width: min(210px, 66vw);
+    background: rgba(20,28,36,0.92); color: #E8E8E8;
+    border: 2px solid rgba(255,215,0,0.4);
+    border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 1.5;
+    text-align: center;
+    opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+  }
+  .speech-bubble.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .speech-bubble::after { content: ''; position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); border: 8px solid transparent; border-top-color: rgba(20,28,36,0.92); }
+
+  /* ===== 底部 ===== */
+  .restart-btn {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 20;
+    background: rgba(120,130,140,0.6); color: #fff;
+    border: none; border-radius: 999px; padding: 8px 16px; font-size: 13px;
+    font-family: inherit; cursor: pointer;
+  }
+  .restart-btn:active { transform: translateX(-50%) scale(0.94); }
+
+  /* ===== 弹窗 ===== */
+  .modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+  .modal.show { display: flex; }
+  .modal-content { width: min(86vw, 320px); text-align: center; background: #1F2A33; border: 2px solid rgba(255,215,0,0.4); border-radius: 16px; padding: 22px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .modal-emoji { font-size: 48px; margin-bottom: 8px; }
+  .modal-content h2 { font-size: 20px; margin-bottom: 10px; color: #FFD700; }
+  .modal-content p { font-size: 14px; color: #D0D8E0; line-height: 1.6; margin-bottom: 14px; }
+  .btn-gold { background: linear-gradient(135deg, #FFD700, #FFA500); color: #4a3200; border: none; border-radius: 999px; padding: 10px 22px; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  .btn-gold:active { transform: scale(0.94); }
+  .lose-content { border-color: rgba(139,0,0,0.7); }
+  .lose-content h2 { color: #FF6B6B; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+  .level-btn {
+    display: block; width: 100%;
+    background: linear-gradient(135deg, #3A4A5A, #2C3E50);
+    color: #FFDAB9; border: 2px solid rgba(255,215,0,0.35);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 10px;
+    font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer;
+    text-align: left;
+  }
+  .level-btn:active { transform: scale(0.97); }
+  .level-btn .lv-name { display: block; }
+  .level-btn .lv-sub { display: block; font-size: 12px; font-weight: 400; color: #9FB0C0; margin-top: 3px; }
+
+  /* 失败全屏红遮罩 */
+  .fail-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(120,0,0,0.55); opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+  .fail-overlay.show { opacity: 1; }
+  /* 通关全屏渐亮 */
+  .win-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(255,220,120,0.5); opacity: 0; pointer-events: none; transition: opacity 0.7s ease; }
+  .win-overlay.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+  <!-- 顶部 -->
+  <header class="top-bar">
+    <div class="top-title">浮金城 · 第2日</div>
+    <div class="escape-wrap" id="escapeWrap"><div class="escape-fill" id="escapeFill"></div></div>
+    <button class="mute-btn" id="muteBtn" aria-label="静音">🔊</button>
+  </header>
+
+  <!-- 上层：像素追逐路线 -->
+  <div class="pixel-area">
+    <div class="fix-label">修复: <span id="fixCount">0</span>/<span id="fixTotal">8</span></div>
+    <canvas id="routeCanvas" class="route-canvas" width="360" height="90"></canvas>
+  </div>
+
+  <!-- 中层：牌阵 -->
+  <div class="board" id="board"></div>
+
+  <!-- NPC 区 -->
+  <div class="npc">
+    <div class="speech-bubble" id="speechBubble"><span id="speechText"></span></div>
+    <div class="robot"><img src="assets/gif/second.gif" alt="机器人" id="robotImg"></div>
+    <div class="gear-counter">⚙️ × <span id="matchCountLabel">0</span></div>
+  </div>
+
+  <!-- 底部 -->
+  <button class="restart-btn" id="restartBtn">重新开始</button>
+
+  <!-- 遮罩 -->
+  <div class="fail-overlay" id="failOverlay"></div>
+  <div class="win-overlay" id="winOverlay"></div>
+
+  <!-- 选关弹窗 -->
+  <div class="modal show" id="selectScreen">
+    <div class="modal-content">
+      <div class="modal-emoji">🏰</div>
+      <h2>浮金城 · 选择难度</h2>
+      <p>配对消掉路上的障碍，光门才会打开。<br>难的关卡障碍更多，还会出现第二轮卡片。</p>
+      <div id="selectList"></div>
+    </div>
+  </div>
+
+  <!-- 通关弹窗 -->
+  <div class="modal" id="winModal">
+    <div class="modal-content">
+      <div class="modal-emoji">🚪</div>
+      <h2>你逃出了浮金城！</h2>
+      <p>披风人冲进金色的门缝，消失在晨光里……<br>🧩 获得第二日拼图碎片</p>
+      <button class="btn-gold" id="winBtn">太好了</button>
+    </div>
+  </div>
+
+  <!-- 失败弹窗 -->
+  <div class="modal" id="loseModal">
+    <div class="modal-content lose-content">
+      <div class="modal-emoji">⛓️</div>
+      <h2>监管者抓住了你……</h2>
+      <p>别灰心，再试一次，浮金城还亮着灯。</p>
+      <div class="modal-actions">
+        <button class="btn-gold" id="retryBtn">再试一次</button>
+        <button class="btn-gold" id="loseSelectBtn">换个难度</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* ================= 状态 ================= */
+  const EMOJIS = ['⚙️','⏳','🔧','🕰️','💰','⛓️','🔩','💎','🧲','🔑','⚖️','🗝️'];
+  const PAIRS_PER_WAVE = 8;      // 每波 16 张卡（8 对）
+  const MATCH_GAIN = 12;         // 每成功配对 1 组：监管者后退、逃亡时间 +12%
+  const CELL_W = 60;             // 每格像素宽（画布宽 = 格数 × 60）
+  const WARDEN_RANGE = 3;        // 满时间时监管者在人物左侧 3 格，时间越少越近，归零才追上
+
+  // 关卡配置：waves 卡片波数（障碍数 = 卡牌组数 = 8×波数，1 组配对消 1 个障碍）/ time 逃亡秒数
+  const LEVELS = [
+    { name: '浮金城 · 一', waves: 1, time: 40 },
+    { name: '浮金城 · 二', waves: 1, time: 32 },
+    { name: '浮金城 · 三', waves: 2, time: 60 },
+    { name: '浮金城 · 四', waves: 2, time: 50 }
+  ];
+
+  let currentLevel = 0;
+  let level = LEVELS[0];
+  let TOTAL_OBSTACLES = level.waves * PAIRS_PER_WAVE; // 障碍数 = 卡牌组数（1 组消 1 个）
+  let PAIRS_TOTAL = level.waves * PAIRS_PER_WAVE;
+  let drainPerTick = (100 / level.time) * 0.2; // 每 0.2s 流失的逃亡时间
+  let totalCells = PAIRS_TOTAL + 3; // 路线总格数（人物起点 1 + 障碍 + 光门）
+  let gateCell = PAIRS_TOTAL + 2;   // 光门所在格（初始在画面外右侧）
+  let routeObstacles = [];          // 当前关卡障碍格：2..pairsTotal+1
+
+  let deck = [];
+  let flipped = [];
+  let lockBoard = false;
+  let matchCount = 0;            // 累计配对数（跨波累计）
+  let waveMatched = 0;           // 当前波已配对数
+  let wave = 0;                  // 当前波（0 起）
+  const matched = new Set();
+  const clearedObstacles = new Set();
+
+  let personCell = 1;            // 初始在左三分之一处，被追上时监管者可见
+  let escapeTime = 100;
+
+  let personHop = 0;
+  let wardenWarned = false;      // 是否已提示监管者逼近
+  let wardenCatch = false;
+  let lastMatchTime = Date.now();
+  let personTimer = 1.5;
+  let gameOver = false;
+  let gameWon = false;
+
+  /* ================= DOM ================= */
+  const board = document.getElementById('board');
+  const routeCanvas = document.getElementById('routeCanvas');
+  const ctx = routeCanvas.getContext('2d');
+  const escapeFill = document.getElementById('escapeFill');
+  const escapeWrap = document.getElementById('escapeWrap');
+  const fixCount = document.getElementById('fixCount');
+  const matchCountLabel = document.getElementById('matchCountLabel');
+  const speechBubble = document.getElementById('speechBubble');
+  const speechText = document.getElementById('speechText');
+  const winModal = document.getElementById('winModal');
+  const winBtn = document.getElementById('winBtn');
+  const loseModal = document.getElementById('loseModal');
+  const selectScreen = document.getElementById('selectScreen');
+  const selectList = document.getElementById('selectList');
+  const loseSelectBtn = document.getElementById('loseSelectBtn');
+  const fixTotal = document.getElementById('fixTotal');
+  const failOverlay = document.getElementById('failOverlay');
+  const winOverlay = document.getElementById('winOverlay');
+  const muteBtn = document.getElementById('muteBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  let bubbleTimer = null;
+  let logicTimer = null;
+
+  /* ================= 音频 ================= */
+  let audioCtx = null;
+  let bgm = null;
+  let muted = false;
+  function ensureAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    bgm = new Audio('assets/audio/second.mp3');
+    bgm.loop = true;
+    bgm.volume = 0.4;
+    bgm.play().catch(()=>{});
+  }
+  /* 时钟"嗒"：点击卡片声 */
+  function playTick() {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    o.type = 'square'; o.frequency.value = 1800;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.18, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.06);
+  }
+  /* 配对成功：双响 */
+  function playMatchSound() {
+    if (!audioCtx) return;
+    [880, 1174].forEach((f, i) => {
+      setTimeout(() => {
+        const o = audioCtx.createOscillator();
+        o.type = 'triangle'; o.frequency.value = f;
+        const g = audioCtx.createGain();
+        const t = audioCtx.currentTime;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.25, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + 0.4);
+      }, i * 110);
+    });
+  }
+  /* 配对失败：低音 */
+  function playFailSound() {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    o.type = 'sawtooth'; o.frequency.value = 130;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.2, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.45);
+  }
+  /* 通关音效 */
+  function playWinSound() {
+    if (!audioCtx) return;
+    [523, 659, 784, 1047].forEach((f, i) => {
+      setTimeout(() => {
+        const o = audioCtx.createOscillator();
+        o.type = 'triangle'; o.frequency.value = f;
+        const g = audioCtx.createGain();
+        const t = audioCtx.currentTime;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.28, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (i===3?0.6:0.3));
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + (i===3?0.7:0.35));
+      }, i * 130);
+    });
+  }
+  function setBgmSpeed(speed) {
+    if (bgm) bgm.playbackRate = speed;
+  }
+
+  /* ================= 像素角色 ================= */
+  function drawSprite(px, grid, pal, x, y, ppu) {
+    for (let r = 0; r < grid.length; r++) {
+      for (let c = 0; c < grid[r].length; c++) {
+        const k = grid[r][c];
+        if (!k || k === '.') continue;
+        px.fillStyle = pal[k] || '#000';
+        px.fillRect(x + c * ppu, y + r * ppu, ppu, ppu);
+      }
+    }
+  }
+  const PERSON = [
+    "................",
+    ".......HH.......",
+    ".......HH.......",
+    "......HHHH......",
+    "......HBBH......",
+    "......HBBH......",
+    "......BBBB......",
+    ".....BBBBBB.....",
+    "....CCCCCCCC....",
+    "....CCCCCCCC....",
+    "...CCCCCCCCC....",
+    "...CCCCCCCCC....",
+    "....CCCCC.......",
+    "....CC..CC......",
+    "....CC..CC......",
+    "................"
+  ];
+  const PERSON_PAL = { H:'#FDBCB4', B:'#5D4037', C:'#D4A574' };
+  const WARDEN = [
+    "................",
+    ".......RR.......",
+    ".......RR.......",
+    "......RRRR......",
+    "......RWWR......",
+    "......RWWR......",
+    "......RRRR......",
+    "......RRRR......",
+    ".....RRRRRR.....",
+    "....RRRRRRRR....",
+    "...RRRRRRRRRR...",
+    "...RRRRRRRRRR...",
+    "....RR..RR......",
+    "....RR..RR......",
+    "....RR..RR......",
+    "................"
+  ];
+  const WARDEN_PAL = { R:'#8B0000', W:'#FFFFFF', r:'#5A0000' };
+  const OBSTACLE = [
+    "..GG..",
+    ".G..G.",
+    "G.BB.G",
+    "G.BB.G",
+    ".G..G.",
+    "..GG..",
+    "BBBBBB",
+    "OOOOOO",
+    "BBBBBB",
+    "OOOOOO",
+    "BBBBBB",
+    "OOOOOO",
+    "BBBBBB",
+    "OOOOOO",
+    "BBBBBB",
+    "OOOOOO",
+    "BBBBBB",
+    "OOOOOO"
+  ];
+  const OBSTACLE_PAL = { O:'#FF8C00', B:'#101010', G:'#FFD700' };
+  const PPU = 3; // 像素块 = 3px（16×16 → 48×48，更小更瘦）
+
+  function cellX(cell) { return cell * CELL_W + CELL_W / 2; }
+
+  /* ================= 上层绘制 ================= */
+  function drawExit(px, H, camX) {
+    const W = routeCanvas.width;
+    const x = cellX(gateCell) - camX, gY = H - 22;
+    if (x < -60 || x > W + 60) return; // 光门在画面外时先不画
+    const open = clearedObstacles.size === TOTAL_OBSTACLES;
+    if (!open) {
+      // 封死的暗门（带锁）：障碍清完前，右侧不会出现光门
+      px.fillStyle = 'rgba(0,0,0,0.45)';
+      px.fillRect(x - 18, gY - 54, 36, 54);
+      px.fillStyle = '#2A2F38';
+      px.fillRect(x - 14, gY - 48, 28, 48);
+      px.fillStyle = '#1A1E26';
+      px.fillRect(x - 17, gY - 52, 34, 5);
+      // 锁
+      px.fillStyle = '#8899AA';
+      px.fillRect(x - 4, gY - 22, 8, 8);
+      px.fillStyle = '#C0CBD6';
+      px.fillRect(x - 2, gY - 24, 4, 3);
+      return;
+    }
+    // 金色光门：障碍全消后出现
+    px.fillStyle = 'rgba(255,215,0,0.22)';
+    px.fillRect(x - 20, gY - 54, 40, 60);
+    px.fillStyle = '#6B4226';
+    px.fillRect(x - 12, gY - 48, 24, 52);
+    px.fillStyle = '#4E2F1B';
+    px.fillRect(x - 14, gY - 51, 28, 5);
+    px.fillStyle = '#FFD700';
+    px.fillRect(x - 4, gY - 42, 8, 46);
+  }
+  /* 天际线样式（视差背景，重复图案） */
+  const SKYLINE = [[0,34,20],[70,52,22],[132,30,16],[178,66,28],[236,42,18],[292,28,14]];
+  const SKYLINE_W = 360;
+
+  /* 相机：人物保持在画面约 1/3 处，向右推进时背景随之滚动 */
+  function getCamX() {
+    const W = routeCanvas.width;
+    let camX = personCell * CELL_W - W * 0.33;
+    return Math.max(0, Math.min(camX, totalCells * CELL_W - W));
+  }
+
+  function renderRoute() {
+    const W = routeCanvas.width, H = routeCanvas.height;
+    const gY = H - 22;
+    const camX = getCamX();
+    // 天空
+    const sky = ctx.createLinearGradient(0, 0, 0, gY);
+    sky.addColorStop(0, '#3a3f4d');
+    sky.addColorStop(1, '#262b36');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, gY);
+    // 远景天际线（视差 0.5，随相机缓慢移动）
+    const par = (camX * 0.5) % SKYLINE_W;
+    ctx.fillStyle = '#000';
+    SKYLINE.forEach(function (b) {
+      ctx.fillRect(b[0] - par, gY - b[1], b[2], b[1]);
+      ctx.fillRect(b[0] - par + SKYLINE_W, gY - b[1], b[2], b[1]);
+    });
+    // 格子分隔淡线（随相机）
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    for (let i = Math.floor(camX / CELL_W); i <= Math.ceil((camX + W) / CELL_W); i++) {
+      ctx.beginPath(); ctx.moveTo(i * CELL_W - camX, gY - 48); ctx.lineTo(i * CELL_W - camX, H); ctx.stroke();
+    }
+    // 地面棋盘格（视差 1，随相机满速滚动）
+    const cw = 11, chh = 11;
+    const c0 = Math.floor(camX / cw) - 1, c1 = Math.floor((camX + W) / cw) + 1;
+    for (let r = 0; r < 2; r++) {
+      for (let c = c0; c <= c1; c++) {
+        ctx.fillStyle = ((c + r) % 2 === 0) ? '#4A4A4A' : '#3A3A3A';
+        ctx.fillRect(c * cw - camX, gY + r * chh, cw, chh);
+      }
+    }
+    // 出口：在画面外则不画；障碍全消后金色光门，否则封死暗门
+    drawExit(ctx, H, camX);
+    // 障碍（未清除的，细高塔；只画视口内的）
+    routeObstacles.forEach(function (cell) {
+      if (clearedObstacles.has(cell)) return;
+      const x = cellX(cell) - camX;
+      if (x < -30 || x > W + 30) return;
+      drawSprite(ctx, OBSTACLE, OBSTACLE_PAL, x - 9, gY - 54, PPU);
+    });
+    // 监管者：位置由逃亡时间决定（时间越少越近，带拖尾残影）
+    const wCell = wardenCatch ? personCell : personCell - wardenOffset();
+    if (wCell >= 0) {
+      const wx = cellX(wCell) - camX;
+      ctx.fillStyle = 'rgba(139,0,0,0.35)';
+      for (let t = 1; t <= 3; t++) {
+        const tx = wx - t * (PPU * 2);
+        if (tx < -24) break;
+        ctx.fillRect(tx - 24, gY - 48 + t * 3, 48, 48);
+      }
+      drawSprite(ctx, WARDEN, WARDEN_PAL, wx - 24, gY - 48, PPU);
+    }
+    // 披风人
+    drawSprite(ctx, PERSON, PERSON_PAL, cellX(personCell) - camX - 24, gY - 48 + personHop, PPU);
+  }
+
+  /* ================= 牌阵 ================= */
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function buildDeck() {
+    // 每波从图案池随机抽 8 对，组成 16 张
+    const pick = shuffle(EMOJIS.slice()).slice(0, PAIRS_PER_WAVE);
+    deck = shuffle(pick.concat(pick));
+  }
+
+  function renderBoard() {
+    board.innerHTML = '';
+    deck.forEach(function (emoji, i) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.i = i;
+      card.innerHTML =
+        '<div class="card-inner">' +
+          '<div class="card-face card-back"></div>' +
+          '<div class="card-face card-front"><span>' + emoji + '</span></div>' +
+        '</div>';
+      card.addEventListener('click', function () { onCardClick(i, card); });
+      board.appendChild(card);
+    });
+  }
+  function getCard(i) { return board.children[i]; }
+
+  /* ================= 点击与配对 ================= */
+  function onCardClick(i, card) {
+    if (gameOver || gameWon) return;
+    if (lockBoard) return;
+    if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    ensureAudio();
+    playTick();
+    card.classList.add('flipped');
+    flipped.push({ i: i, card: card });
+    if (flipped.length === 2) {
+      lockBoard = true;
+      const a = flipped[0], b = flipped[1];
+      if (deck[a.i] === deck[b.i]) handleMatch(a, b);
+      else handleMismatch(a, b);
+    }
+  }
+
+  function handleMatch(a, b) {
+    matchCount++;
+    waveMatched++;
+    lastMatchTime = Date.now();
+    matched.add(a.i); matched.add(b.i);
+    a.card.classList.add('glow');
+    b.card.classList.add('glow');
+    playMatchSound();
+    fixCount.textContent = matchCount;
+    matchCountLabel.textContent = matchCount;
+    // 配对 1 组 → 消掉 1 个障碍（最靠前的未消障碍）
+    clearNextObstacle();
+    // 配对成功 → 监管者后退，逃亡时间加长（时间条变长 = 监管者变远）
+    escapeTime = Math.min(100, escapeTime + MATCH_GAIN);
+    updateEscapeUI();
+    escapeWrap.classList.add('gain');
+    setTimeout(function () { escapeWrap.classList.remove('gain'); }, 650);
+    setTimeout(function () {
+      a.card.classList.remove('glow');
+      b.card.classList.remove('glow');
+      a.card.classList.add('matched');
+      b.card.classList.add('matched');
+      lockBoard = false;
+      flipped = [];
+      // 本波 16 张全部配对
+      if (waveMatched === PAIRS_PER_WAVE) {
+        if (wave < level.waves - 1) advanceWave();
+        else if (clearedObstacles.size === TOTAL_OBSTACLES) triggerWin();
+      }
+    }, 450);
+  }
+
+  /* 进入下一波：新的 16 张卡片出现 */
+  function advanceWave() {
+    wave++;
+    waveMatched = 0;
+    matched.clear();
+    flipped = [];
+    lockBoard = false;
+    buildDeck();
+    renderBoard();
+    showBubble('新的齿轮阵出现了……');
+  }
+
+  function handleMismatch(a, b) {
+    // 选错不扣逃亡时间（只消耗真实时间，计时仍持续流失）
+    a.card.classList.add('shake');
+    b.card.classList.add('shake');
+    playFailSound();
+    document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
+    updateEscapeUI();
+    setTimeout(function () {
+      a.card.classList.remove('flipped', 'shake');
+      b.card.classList.remove('flipped', 'shake');
+      flipped = [];
+      lockBoard = false;
+      if (escapeTime <= 0) triggerFail();
+    }, 620);
+  }
+
+  /* 联动：配对 1 组 → 消掉 1 个障碍；障碍全消后光门出现 */
+  function clearNextObstacle() {
+    const cell = routeObstacles.find(function (c) { return !clearedObstacles.has(c); });
+    if (cell === undefined) return;
+    clearedObstacles.add(cell);
+    obstacleShine(cell);
+    personCell = Math.max(personCell, cell);
+    hopPerson();
+    if (clearedObstacles.size === TOTAL_OBSTACLES) {
+      showBubble('光门出现了！快走！');
+      renderRoute();
+    }
+  }
+
+  /* ================= 上层逻辑 ================= */
+  function hopPerson() {
+    personHop = -8;
+    const iv = setInterval(function () {
+      personHop += 2;
+      renderRoute();
+      if (personHop >= 0) { personHop = 0; clearInterval(iv); renderRoute(); }
+    }, 30);
+  }
+  /* 监管者相对人物的偏移：由逃亡时间决定（满时间 3 格，最后 1/3 贴到身后，归零才追上）
+     活着时至少保持 1 格，避免时间归零前就与人物重叠 */
+  function wardenOffset() {
+    return Math.max(1, Math.round((escapeTime / 100) * WARDEN_RANGE));
+  }
+  function personWalk() {
+    const next = personCell + 1;
+    if (next > totalCells - 1) return;
+    if (routeObstacles.includes(next) && !clearedObstacles.has(next)) return; // 被障碍挡住
+    personCell = next;
+    hopPerson();
+  }
+  function obstacleShine(cell) {
+    // 障碍闪烁 + 橙色碎屑粒子（按相机位置绘制）
+    let frames = 0;
+    const H = routeCanvas.height, gY = H - 22;
+    const iv = setInterval(function () {
+      frames++;
+      renderRoute();
+      const x = cellX(cell) - getCamX();
+      ctx.fillStyle = 'rgba(255,140,0,' + (0.5 - frames * 0.08) + ')';
+      ctx.fillRect(x - 14, gY - 44 - frames * 2, 28, 44);
+      frames >= 6 && clearInterval(iv);
+    }, 40);
+  }
+
+  /* ================= 对话 ================= */
+  function showBubble(text, ms) {
+    clearTimeout(bubbleTimer);
+    speechText.textContent = text;
+    speechBubble.classList.add('show');
+    bubbleTimer = setTimeout(function () { speechBubble.classList.remove('show'); }, ms || 3600);
+  }
+
+  /* ================= 逃亡时间 ================= */
+  function updateEscapeUI() {
+    escapeFill.style.width = escapeTime + '%';
+    escapeWrap.classList.toggle('low', escapeTime < 40);
+    // 音乐只在监管者靠近（相邻格）时加速；选错不加速
+    const close = wardenOffset() <= 1;
+    setBgmSpeed(close ? 1.15 : 1.0);
+    if (close && !wardenWarned) {
+      wardenWarned = true;
+      showBubble('滴答……滴答……他追上来了！');
+    }
+  }
+
+  /* ================= 主循环 ================= */
+  function startLoop() {
+    if (logicTimer) clearInterval(logicTimer);
+    lastMatchTime = Date.now();
+    personTimer = 1.5;
+    logicTimer = setInterval(function () {
+      if (gameOver || gameWon) return;
+      // 逃亡时间按关卡速度流失；归零时监管者追上
+      escapeTime = Math.max(0, escapeTime - drainPerTick);
+      // 披风人自动走（每 1.5s 一格，前方无未清障碍时）
+      personTimer -= 0.2;
+      if (personTimer <= 0) { personTimer = 1.5; personWalk(); }
+      // 时间归零 → 监管者追上，失败
+      if (escapeTime <= 0) {
+        triggerFail();
+        return;
+      }
+      updateEscapeUI();
+      renderRoute();
+    }, 200);
+  }
+
+  /* ================= 通关 / 失败 ================= */
+  function triggerWin() {
+    gameWon = true;
+    clearInterval(logicTimer);
+    playWinSound();
+    winBtn.textContent = (currentLevel < LEVELS.length - 1) ? '下一关' : '返回选关';
+    winOverlay.classList.add('show');
+    // 人物冲进门（相机随之滚到光门前）
+    personCell = gateCell;
+    hopPerson();
+    setTimeout(function () {
+      winOverlay.classList.remove('show');
+      winModal.classList.add('show');
+    }, 800);
+  }
+  function triggerFail() {
+    gameOver = true;
+    clearInterval(logicTimer);
+    wardenCatch = true;   // 画出监管者抓住人物的一帧
+    renderRoute();
+    playFailSound();
+    failOverlay.classList.add('show');
+    setTimeout(function () {
+      failOverlay.classList.remove('show');
+      loseModal.classList.add('show');
+    }, 600);
+  }
+
+  /* ================= 开始 / 重置 ================= */
+  function startLevel(i) {
+    currentLevel = i;
+    level = LEVELS[i];
+    PAIRS_TOTAL = level.waves * PAIRS_PER_WAVE;
+    TOTAL_OBSTACLES = PAIRS_TOTAL; // 障碍数 = 卡牌组数
+    drainPerTick = (100 / level.time) * 0.2;
+    totalCells = PAIRS_TOTAL + 3;
+    gateCell = PAIRS_TOTAL + 2;
+    routeObstacles = [];
+    for (let k = 0; k < TOTAL_OBSTACLES; k++) routeObstacles.push(k + 2); // 障碍格 2..pairsTotal+1
+    routeCanvas.width = 360;
+    routeCanvas.height = 100;
+    fixTotal.textContent = PAIRS_TOTAL;
+    gameOver = false; gameWon = false;
+    if (logicTimer) clearInterval(logicTimer);
+    deck = []; flipped = []; lockBoard = false;
+    matchCount = 0; wave = 0; waveMatched = 0;
+    matched.clear(); clearedObstacles.clear();
+    personCell = 1; // 初始在左三分之一处
+    escapeTime = 100; personHop = 0; wardenWarned = false; wardenCatch = false;
+    winModal.classList.remove('show');
+    loseModal.classList.remove('show');
+    selectScreen.classList.remove('show');
+    failOverlay.classList.remove('show');
+    winOverlay.classList.remove('show');
+    speechBubble.classList.remove('show');
+    fixCount.textContent = 0;
+    matchCountLabel.textContent = 0;
+    buildDeck();
+    renderBoard();
+    updateEscapeUI();
+    renderRoute();
+    startLoop();
+  }
+  function resetGame() { startLevel(currentLevel); }
+
+  /* ================= 事件 ================= */
+  document.addEventListener('click', function once() {
+    ensureAudio();
+    document.removeEventListener('click', once);
+  }, { once: true });
+  muteBtn.addEventListener('click', function () {
+    ensureAudio();
+    muted = !muted;
+    if (bgm) bgm.muted = muted;
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+  });
+  winBtn.addEventListener('click', function () {
+    winModal.classList.remove('show');
+    if (currentLevel < LEVELS.length - 1) startLevel(currentLevel + 1);
+    else selectScreen.classList.add('show');
+  });
+  document.getElementById('retryBtn').addEventListener('click', function () { loseModal.classList.remove('show'); resetGame(); });
+  loseSelectBtn.addEventListener('click', function () { loseModal.classList.remove('show'); selectScreen.classList.add('show'); });
+  restartBtn.addEventListener('click', function () { ensureAudio(); resetGame(); });
+
+  /* ================= 启动 ================= */
+  // 构建选关列表
+  LEVELS.forEach(function (lv, i) {
+    const btn = document.createElement('button');
+    btn.className = 'level-btn';
+    btn.innerHTML = '<span class="lv-name">' + lv.name + '</span>' +
+      '<span class="lv-sub">' + (lv.waves * PAIRS_PER_WAVE) + ' 对卡片 · ' +
+      (lv.waves > 1 ? '两波' : '一波') + ' · 限时 ' + lv.time + ' 秒</span>';
+    btn.addEventListener('click', function () { ensureAudio(); startLevel(i); });
+    selectList.appendChild(btn);
+  });
+  </script>
+</body>
+</html>

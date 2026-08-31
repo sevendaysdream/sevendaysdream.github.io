@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F5E6D3">
+<link rel="icon" href="assets/images/first.png">
+<title>《七日黄粱》</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 舞台：整体随窗口缩放，保证不滚动 -->
+  <div class="stage" id="stage">
+
+  <!-- 顶部区域 -->
+  <header class="top-bar">
+    <button class="home-btn" id="homeBtn" aria-label="返回选关">🏠</button>
+    <div class="top-title" id="topTitle">七日黄粱</div>
+    <!-- 第一日：蛛丝容错条 -->
+    <div class="silk-wrap" id="silkWrap">
+      <div class="silk-fill" id="silkFill"></div>
+    </div>
+    <!-- 第二日：逃亡时间条 -->
+    <div class="escape-wrap" id="escapeWrap" hidden>
+      <div class="escape-fill" id="escapeFill"></div>
+    </div>
+    <div class="pair-count" id="pairCount">配对: 0/0</div>
+  </header>
+
+  <button class="mute-btn" id="muteBtn" aria-label="静音开关">🔊</button>
+  <button class="settings-btn" id="settingsBtn" aria-label="设置" hidden>⚙️</button>
+
+  <!-- 第二日：追逐路线（横向滚动像素卷轴） -->
+  <div class="route-area" id="routeArea" hidden>
+    <canvas id="routeCanvas" class="route-canvas" width="360" height="100"></canvas>
+  </div>
+
+  <!-- 第三日：舷窗星海 + 莫斯发信栏 -->
+  <div class="signal-area" id="signalArea" hidden>
+    <canvas id="signalCanvas" class="signal-canvas" width="360" height="130"></canvas>
+    <div class="morse-strip">
+      <span class="morse-label" id="morseLabel">📡 向宇宙发送</span>
+      <span class="morse-code" id="morseCode"></span>
+      <span class="morse-progress" id="morseProgress"></span>
+    </div>
+  </div>
+
+  <!-- 第四日：永夜都诗册（颂歌→血书） -->
+  <div class="hymn-area" id="hymnArea" hidden>
+    <canvas id="hymnCanvas" class="hymn-canvas" width="360" height="170"></canvas>
+  </div>
+
+  <!-- 第五日：灵台古镜（牌阵正上方，拭雾见己） -->
+  <div class="mirror-area" id="mirrorArea" hidden>
+    <canvas id="mirrorCanvas" class="mirror-canvas" width="340" height="200"></canvas>
+  </div>
+
+  <!-- 第六日：窗外桑葚树（木窗 + 天气，牌阵正上方） -->
+  <div class="window-area" id="windowArea" hidden>
+    <canvas id="windowCanvas" class="window-canvas" width="360" height="180"></canvas>
+  </div>
+
+  <!-- 中部游戏区 -->
+  <main>
+    <!-- 选关界面 -->
+    <section id="selectScreen">
+      <div class="select-head">
+        <h1>七日黄粱</h1>
+        <p class="select-sub">织一段旧梦，寻七日天光</p>
+      </div>
+      <!-- 首页：每个章节左侧关卡 + 右侧对应拼图，内容多时可向下滚动 -->
+      <div id="chapterBlocks"></div>
+    </section>
+
+    <!-- 游戏界面 -->
+    <section id="gameScreen" hidden>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- 拼图界面（第 9 关） -->
+    <section id="jigsawScreen" hidden>
+      <div class="jigsaw-board" id="jigsawBoard"></div>
+      <div class="jigsaw-tray" id="jigsawTray"></div>
+    </section>
+  </main>
+
+  <!-- NPC 区 -->
+  <div class="npc">
+    <div class="speech-bubble" id="speechBubble">
+      <span id="speechText"></span>
+    </div>
+    <div class="grandma" id="grandma" aria-hidden="true">
+      <img src="assets/images/first.png" alt="奶奶" id="grandmaImg">
+    </div>
+  </div>
+
+  <!-- 毛线计数（左上角） -->
+  <div class="yarn-counter">🧶 × <span id="yarnCount">0</span></div>
+
+  <!-- 倒计时（顶部居中） -->
+  <div class="timer" id="timerEl" hidden>⏱ 0</div>
+
+  <!-- 重新开始 -->
+  <button class="restart-btn" id="restartBtn">重新开始</button>
+
+  <!-- 通关弹窗 -->
+  <div class="modal" id="winModal">
+    <div class="modal-content win">
+      <div class="modal-emoji">🧶</div>
+      <h2 id="winTitle">通关成功</h2>
+      <p class="modal-line" id="winStory"></p>
+      <div class="win-piece" id="winPiece"></div>
+      <p class="modal-note" id="winPieceNote"></p>
+      <p class="modal-note" id="winFootNote">—— 披风又长了一寸 · 通关成功 ——</p>
+      <button class="btn-gold" id="nextBtn">下一关</button>
+      <button class="btn-ghost" id="winRestartBtn">再玩一次</button>
+      <button class="btn-ghost" id="winHomeBtn">返回选关</button>
+    </div>
+  </div>
+
+  <!-- 失败弹窗 -->
+  <div class="modal" id="loseModal">
+    <div class="modal-content lose">
+      <div class="modal-emoji">🌑</div>
+      <h2 id="loseTitle">坠入永夜……</h2>
+      <p class="modal-line" id="loseStory">蛛丝断了，你被黑暗吞没了。</p>
+      <p class="modal-note" id="loseNote">再试一次，奶奶还等着你。</p>
+      <button class="btn-red" id="loseRetryBtn">再试一次</button>
+      <button class="btn-ghost ghost-light" id="loseHomeBtn">返回选关</button>
+    </div>
+  </div>
+
+  <!-- 拼图完成展示（第 9 关） -->
+  <div class="modal" id="jigsawDoneModal">
+    <div class="modal-content jigsaw-done">
+      <div class="jigsaw-done-img" id="jigsawDoneImg"></div>
+      <h2>拼图完成！🧩</h2>
+      <button class="btn-gold" id="jigsawDoneBtn">继续</button>
+    </div>
+  </div>
+
+  <!-- 拼图查看弹窗 -->
+  <div class="modal" id="jigsawViewModal">
+    <div class="modal-content jigsaw-view">
+      <div class="jigsaw-view-img" id="jigsawViewImg"></div>
+      <button class="btn-ghost" id="jigsawViewClose">关闭</button>
+    </div>
+  </div>
+
+  <!-- 设置弹窗（首页） -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-content settings">
+      <div class="modal-emoji">⚙️</div>
+      <h2>设置</h2>
+      <p class="modal-line">调整游戏状态</p>
+      <button class="btn-gold" id="crackBtn">🔓 破解版</button>
+      <p class="modal-note" id="crackNote">点击后一键解锁全部关卡（通关状态）</p>
+      <button class="btn-ghost" id="settingsCloseBtn">关闭</button>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast"></div>
+
+  </div><!-- /#stage -->
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

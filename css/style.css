@@ -1,0 +1,1511 @@
+/* css/style.css —— 《七日黄粱》全局样式 */
+
+/* ============ 变量与基础 ============ */
+:root {
+  --bg-top: #F5E6D3;
+  --bg-bottom: #E8D5B7;
+  --brown: #5D4037;
+  --card-back: #D4A574;
+  --card-border: #E3D3BB;
+  --gold: #FFD700;
+  --gold-dark: #FFA500;
+  --red: #E53935;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body { height: 100%; overflow-x: hidden; }
+
+[hidden] { display: none !important; }
+
+body {
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  color: var(--brown);
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%) fixed;
+  min-height: 100vh;
+  min-height: 100svh;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  overflow-x: hidden;
+  overflow-y: hidden; /* 游戏内不滚动；选关页由 .select-mode 开启滚动 */
+  user-select: none;
+}
+
+/* 选关页：关卡多时可向下滚动 */
+body.select-mode { overflow-y: auto; }
+  -webkit-user-select: none;
+  position: relative;
+}
+
+/* 舞台：整体随窗口缩放（由 JS 计算并设置 transform: scale），保证不滚动 */
+.stage {
+  transform-origin: top center;
+  width: 100%;
+  padding-bottom: 56px; /* 底部预留固定按钮（重新开始）的空间 */
+}
+
+/* 黄昏光晕装饰 */
+body::before {
+  content: '';
+  position: fixed;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(255, 190, 120, 0.28), transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============ 顶部区域 ============ */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 54px 10px 14px;
+  background: rgba(245, 230, 211, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* 返回选关按钮 */
+.home-btn {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  font-size: 16px;
+  line-height: 1;
+  border: 1px solid rgba(93, 64, 55, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.18);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease;
+}
+.home-btn:active { transform: scale(0.9); }
+
+.top-title {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  opacity: 0.85;
+}
+
+/* 蛛丝进度条 */
+.silk-wrap {
+  flex: 1;
+  height: 12px;
+  min-width: 60px;
+  background: rgba(93, 64, 55, 0.15);
+  border: 1px solid rgba(93, 64, 55, 0.28);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.silk-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.silk-fill.danger {
+  background: linear-gradient(90deg, #FF8A65, var(--red));
+  animation: dangerFlash 0.8s ease infinite;
+}
+@keyframes dangerFlash {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.7); }
+}
+.silk-wrap.shake { animation: silkShake 0.5s ease; }
+@keyframes silkShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.silk-wrap.flash { animation: flashRed 0.5s ease; }
+@keyframes flashRed {
+  0%, 100% { box-shadow: 0 0 0 rgba(229, 57, 53, 0); }
+  50% { box-shadow: 0 0 18px 5px rgba(229, 57, 53, 0.55); }
+}
+
+.pair-count {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+/* 静音按钮（右上角） */
+.mute-btn {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 60;
+  width: 36px;
+  height: 36px;
+  font-size: 17px;
+  line-height: 1;
+  border: 1px solid rgba(93, 64, 55, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.18);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease;
+}
+.mute-btn:active { transform: scale(0.9); }
+
+/* 设置按钮（右上角，仅首页显示） */
+.settings-btn {
+  position: fixed;
+  top: 12px;
+  right: 56px;
+  z-index: 60;
+  width: 36px;
+  height: 36px;
+  font-size: 17px;
+  line-height: 1;
+  border: 1px solid rgba(93, 64, 55, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.18);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease;
+}
+.settings-btn:active { transform: scale(0.9) rotate(30deg); }
+
+/* ============ 中部游戏区 ============ */
+main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 14px 14px 24px;
+}
+main > section { width: min(92vw, 420px); }
+
+#gameScreen { display: flex; justify-content: center; }
+
+.grid {
+  display: grid;
+  gap: 8px;
+  width: min(92vw, 360px);
+}
+
+/* ============ 选关界面 ============ */
+#selectScreen { text-align: center; }
+
+/* 首页：每个章节左侧关卡 + 右侧对应拼图，内容多时可向下滚动 */
+#selectScreen { width: min(94vw, 880px); }
+
+.select-head { padding: 10px 0 4px; }
+.select-head h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  text-indent: 10px;
+  background: linear-gradient(120deg, #8d6e63, #a1887f, #8d6e63);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.select-sub {
+  margin-top: 8px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  opacity: 0.65;
+}
+
+.chapter {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center; /* 关卡+拼图整体居中，与总标题中心对齐 */
+  gap: 6px;
+  margin: 16px 0 2px;
+  text-align: left;
+}
+.chapter-main { flex: 1; min-width: 0; }
+.chapter-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #6d4c41;
+}
+.chapter-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(var(--gold-dark), var(--gold));
+}
+.chapter-levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* 每行 5 关 */
+  gap: 8px;
+}
+@media (min-width: 680px) {
+  .chapter-levels {
+    grid-template-columns: repeat(5, minmax(0, 56px)); /* 桌面：按钮上限 56px */
+    justify-content: start;
+  }
+  .chapter-main { flex: 0 1 auto; width: fit-content; } /* 桌面：关卡列收紧到按钮宽度，拼图紧贴其后 */
+}
+/* 章节右侧：该日对应的拼图 */
+.chapter-jigsaw {
+  flex-shrink: 0;
+  width: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding-top: 2px;
+}
+.chapter-jigsaw .jigsaw-thumb { width: 92px; }
+@media (min-width: 680px) {
+  .chapter-jigsaw { width: 120px; }
+  .chapter-jigsaw .jigsaw-thumb { width: 120px; }
+}
+.level-btn {
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  border: 2px solid rgba(93, 64, 55, 0.25);
+  background: linear-gradient(145deg, #fffdf8, #f3e2c8);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--brown);
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(93, 64, 55, 0.15);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.level-btn:active { transform: scale(0.92); }
+.level-btn.done {
+  background: linear-gradient(145deg, #e8f5e9, #c8e6c9);
+  border-color: #81c784;
+}
+.level-btn.current {
+  border-color: var(--gold-dark);
+  box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.35);
+}
+.level-btn.locked {
+  background: rgba(93, 64, 55, 0.12);
+  color: #a1887f;
+  border-style: dashed;
+  cursor: not-allowed;
+  font-size: 14px;
+}
+
+/* 锁定章节（后续记忆未展开） */
+.chapter-locked .chapter-title {
+  color: #a1887f;
+  opacity: 0.6;
+}
+
+/* ============ 卡片 ============ */
+.card {
+  aspect-ratio: 7 / 9;
+  perspective: 900px;
+  cursor: pointer;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.4s ease-in-out;
+  transform-style: preserve-3d;
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* 牌背：暖黄 + 斜纹 */
+.card-back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.13) 0 4px, transparent 4px 9px),
+    var(--card-back);
+  border: 2px solid rgba(93, 64, 55, 0.25);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.22),
+    0 2px 6px rgba(93, 64, 55, 0.2);
+}
+
+/* 牌面 */
+.card-front {
+  background: #fffdf8;
+  border: 2px solid var(--card-border);
+  transform: rotateY(180deg);
+  font-size: clamp(24px, 8.5vw, 38px);
+  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.12);
+}
+
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+/* 按压反馈：轻微放大 */
+.card.pressing .card-inner {
+  transform: scale(1.05);
+  transition: transform 0.15s ease;
+}
+.card.flipped.pressing .card-inner {
+  transform: rotateY(180deg) scale(1.05);
+}
+
+/* 配对成功光晕 */
+.card.glow .card-inner {
+  box-shadow: 0 0 22px 8px rgba(255, 215, 0, 0.75);
+  border-radius: 10px;
+}
+
+/* 配对失败抖动 */
+.card.shake { animation: shake 0.5s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+/* 已消除状态：淡出 + 缩小 */
+.card.matched {
+  pointer-events: none;
+  opacity: 0.3;
+  transform: scale(0.8);
+  filter: saturate(0.7);
+}
+.card.matched .card-inner { transform: rotateY(180deg); }
+
+/* ============ NPC 区（正常文档流，位于卡牌下方，随窗口自适应） ============ */
+.npc {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  margin: 2px auto 8px;
+  pointer-events: none;
+}
+
+.grandma {
+  --npc: clamp(120px, min(20vw, 22vh), 200px);
+  width: var(--npc);
+  height: var(--npc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff3e0;
+  border-radius: 50%;
+  border: 2px solid rgba(93, 64, 55, 0.3);
+  box-shadow: 0 4px 10px rgba(93, 64, 55, 0.25);
+  overflow: hidden;
+  animation: bob 3s ease-in-out infinite;
+}
+.grandma img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.yarn-counter {
+  position: fixed;
+  left: 12px;
+  top: 64px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(93, 64, 55, 0.15);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.2);
+  white-space: nowrap;
+}
+
+/* 倒计时（顶部居中） */
+.timer {
+  position: fixed;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(93, 64, 55, 0.2);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.2);
+  white-space: nowrap;
+}
+.timer.low { color: var(--red); animation: dangerFlash 0.8s ease infinite; }
+
+/* 奶奶对话气泡 */
+.speech-bubble {
+  position: absolute;
+  top: 12px;        /* 上四分之一处，再上移一点 */
+  left: -8px;       /* 左边再往左移一点 */
+  width: 110px;     /* 图片半径 100px × 1.1（再宽一点） */
+  background: rgba(255, 253, 246, 0.6); /* 半透明 */
+  border: 2px solid rgba(93, 64, 55, 0.25);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  box-shadow: 0 4px 14px rgba(93, 64, 55, 0.18);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  z-index: 21;
+}
+.speech-bubble.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  right: 26px;
+  border: 8px solid transparent;
+  border-top-color: rgba(255, 253, 246, 0.8);
+}
+
+/* ============ 重新开始按钮 ============ */
+.restart-btn {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 16px;
+  z-index: 20;
+  background: rgba(93, 64, 55, 0.55);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(93, 64, 55, 0.25);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.restart-btn:active { transform: translateX(-50%) scale(0.94); }
+
+/* ============ 拼图关（第 9 关） ============ */
+#jigsawScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.jigsaw-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: min(92vw, 420px);
+  margin: 6px auto 18px;
+}
+.jigsaw-slot {
+  aspect-ratio: 2 / 3;
+  border: 2px dashed rgba(93, 64, 55, 0.4);
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.3);
+  background-repeat: no-repeat;
+  background-size: 400% 200%;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.jigsaw-slot.filled {
+  border-style: solid;
+  border-color: rgba(93, 64, 55, 0.55);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+.jigsaw-slot.shake { animation: jigShake 0.4s ease; }
+@keyframes jigShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.jigsaw-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: min(94vw, 520px);
+}
+.jigsaw-piece {
+  width: 96px;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  border: 2px solid rgba(93, 64, 55, 0.35);
+  background-repeat: no-repeat;
+  background-size: 400% 200%;
+  box-shadow: 0 3px 8px rgba(93, 64, 55, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.jigsaw-piece.selected {
+  transform: scale(1.08);
+  box-shadow: 0 4px 14px rgba(255, 165, 0, 0.55);
+  border-color: var(--gold-dark);
+  z-index: 2;
+}
+.jigsaw-piece.locked {
+  background: rgba(93, 64, 55, 0.14);
+  border-style: dashed;
+  border-color: rgba(93, 64, 55, 0.3);
+  color: #a1887f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 胜利弹窗中的拼图碎片展示 */
+.win-piece {
+  width: 108px;
+  aspect-ratio: 2 / 3;
+  margin: 8px auto 4px;
+  border-radius: 8px;
+  border: 2px solid rgba(93, 64, 55, 0.35);
+  background-repeat: no-repeat;
+  box-shadow: 0 3px 8px rgba(93, 64, 55, 0.25);
+}
+
+/* 拼图完成展示（第 9 关） */
+.modal-content.jigsaw-done {
+  text-align: center;
+  width: min(calc(100vw - 40px), 404px);
+}
+.jigsaw-done-img {
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto 10px;
+  border-radius: 10px;
+  border: 2px solid rgba(93, 64, 55, 0.4);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 6px 18px rgba(93, 64, 55, 0.3);
+}
+
+/* 拼图查看弹窗 */
+.modal-content.jigsaw-view {
+  text-align: center;
+  width: min(calc(100vw - 40px), 444px);
+}
+.jigsaw-view-img {
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto 12px;
+  border-radius: 10px;
+  border: 2px solid rgba(93, 64, 55, 0.4);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 6px 18px rgba(93, 64, 55, 0.3);
+}
+
+/* 选关页：我的拼图 */
+.jigsaw-gallery { margin: 22px 0 6px; text-align: left; }
+.gallery-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #6d4c41;
+}
+.gallery-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(var(--gold-dark), var(--gold));
+}
+#jigsawThumbs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.jigsaw-day-label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #8d6e63;
+  white-space: nowrap;
+}
+.jigsaw-thumb {
+  width: 92px;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  border: 2px dashed rgba(93, 64, 55, 0.35);
+  background-color: rgba(255, 255, 255, 0.3);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #a1887f;
+}
+.jigsaw-thumb.done {
+  border-style: solid;
+  border-color: rgba(93, 64, 55, 0.4);
+  box-shadow: 0 3px 8px rgba(93, 64, 55, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.jigsaw-thumb.done:active { transform: scale(0.94); }
+
+/* ============ 弹窗 ============ */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(40, 25, 15, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.modal.show { display: flex; }
+
+.modal-content {
+  width: min(86vw, 340px);
+  border-radius: 18px;
+  padding: 30px 22px 24px;
+  text-align: center;
+  animation: popIn 0.35s ease;
+}
+@keyframes popIn {
+  0% { transform: scale(0.7); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.modal-content.win {
+  background: rgba(255, 251, 240, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 215, 0, 0.55);
+  box-shadow: 0 8px 30px rgba(93, 64, 55, 0.3);
+}
+.modal-content.lose {
+  background: rgba(60, 15, 15, 0.95);
+  color: #ffd9d9;
+  border: 2px solid rgba(229, 57, 53, 0.6);
+  box-shadow: 0 0 40px rgba(229, 57, 53, 0.45);
+}
+.modal-content.settings {
+  background: rgba(255, 251, 240, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 215, 0, 0.55);
+  box-shadow: 0 8px 30px rgba(93, 64, 55, 0.3);
+}
+/* 破解版已开启状态 */
+.btn-gold.cracked {
+  background: linear-gradient(90deg, #66BB6A, #43A047);
+  box-shadow: 0 3px 10px rgba(67, 160, 71, 0.4);
+}
+
+.modal-emoji { font-size: 52px; line-height: 1; margin-bottom: 10px; }
+.modal-content h2 {
+  font-size: 24px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.modal-content.lose h2 { color: #ffb4b4; }
+.modal-line {
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 8px;
+  opacity: 0.92;
+}
+.modal-note {
+  font-size: 13px;
+  opacity: 0.7;
+  margin-bottom: 20px;
+}
+
+.btn-gold,
+.btn-ghost,
+.btn-red {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 0;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+.btn-gold {
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  color: #5D4037;
+  box-shadow: 0 3px 10px rgba(255, 165, 0, 0.4);
+}
+.btn-ghost {
+  margin-top: 10px;
+  background: transparent;
+  border: 1.5px solid rgba(93, 64, 55, 0.35);
+  color: var(--brown);
+  font-size: 14px;
+  padding: 11px 0;
+}
+.btn-ghost.ghost-light {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffd9d9;
+}
+.btn-red {
+  background: linear-gradient(90deg, #B71C1C, var(--red));
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(229, 57, 53, 0.5);
+}
+.btn-gold:active, .btn-red:active, .btn-ghost:active { transform: scale(0.96); }
+
+/* ============ 轻提示 ============ */
+.toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(93, 64, 55, 0.92);
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ================= 第二日 · 浮金城（暗色主题） ================= */
+body[data-theme='dark'] {
+  --bg-top: #2C3E50;
+  --bg-bottom: #1A252F;
+  --brown: #E8E8E8;
+  --card-back: #7E8FA0;
+  --card-border: #B0BEC5;
+  --gold: #FFD700;
+  --gold-dark: #FFA500;
+  color: #E8E8E8;
+  background: linear-gradient(180deg, #2C3E50 0%, #1A252F 100%) fixed;
+}
+body[data-theme='dark']::before {
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.12), transparent 70%);
+}
+body[data-theme='dark'] .top-bar {
+  background: rgba(26, 37, 47, 0.85);
+}
+body[data-theme='dark'] .top-title { color: #FFDAB9; }
+body[data-theme='dark'] .home-btn,
+body[data-theme='dark'] .mute-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #E8E8E8;
+}
+body[data-theme='dark'] .pair-count { color: #D0D8E0; }
+body[data-theme='dark'] .select-head h1 {
+  background: linear-gradient(120deg, #FFD700, #FFE082, #FFD700);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body[data-theme='dark'] .select-sub,
+body[data-theme='dark'] .chapter-title,
+body[data-theme='dark'] .gallery-title { color: #C9D3DC; }
+body[data-theme='dark'] .level-btn {
+  background: linear-gradient(145deg, #3A4A5A, #2C3E50);
+  border-color: rgba(255, 215, 0, 0.25);
+  color: #FFDAB9;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+body[data-theme='dark'] .level-btn.done {
+  background: linear-gradient(145deg, #2E5B3A, #1F4030);
+  border-color: #4CAF50;
+}
+body[data-theme='dark'] .level-btn.locked {
+  background: rgba(255, 255, 255, 0.08);
+  color: #6B7A89;
+}
+body[data-theme='dark'] .card-front {
+  background: #F5F5F5;
+  border-color: #B0BEC5;
+}
+body[data-theme='dark'] .card-back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 4px, transparent 4px 9px),
+    #7E8FA0;
+  border-color: rgba(0, 0, 0, 0.35);
+}
+/* 第二日 NPC：机器人 */
+body[data-theme='dark'] .grandma {
+  background: #1F2A33;
+  border-color: rgba(255, 215, 0, 0.3);
+}
+body[data-theme='dark'] .yarn-counter {
+  background: rgba(0, 0, 0, 0.55);
+  border-color: rgba(255, 215, 0, 0.35);
+  color: #FFD700;
+}
+body[data-theme='dark'] .speech-bubble {
+  /* 第二日：对话框移到机器人右侧 */
+  left: 100px;
+  top: 16px;
+  width: 150px;
+  background: rgba(20, 28, 36, 0.92);
+  color: #E8E8E8;
+  border-color: rgba(255, 215, 0, 0.4);
+}
+body[data-theme='dark'] .speech-bubble::after {
+  left: 16px; /* 尾巴在气泡左下，指向机器人 */
+  right: auto;
+  border-top-color: rgba(20, 28, 36, 0.92);
+}
+body[data-theme='dark'] .restart-btn {
+  background: rgba(120, 130, 140, 0.6);
+}
+body[data-theme='dark'] .modal-content.win {
+  background: rgba(31, 42, 51, 0.95);
+  border-color: rgba(255, 215, 0, 0.5);
+  color: #E8E8E8;
+}
+body[data-theme='dark'] .modal-content.win .btn-ghost {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #E8E8E8;
+}
+body[data-theme='dark'] .btn-gold { color: #4a3200; }
+body[data-theme='dark'] .toast {
+  background: rgba(0, 0, 0, 0.85);
+  color: #FFDAB9;
+}
+
+/* 第二日：追逐路线画布 */
+.route-area { text-align: center; margin-top: 8px; position: relative; z-index: 1; }
+.route-canvas {
+  display: block;
+  margin: 0 auto;
+  width: min(96vw, 360px);
+  height: auto;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* 逃亡时间条（第二日） */
+.escape-wrap {
+  flex: 1;
+  height: 12px;
+  min-width: 60px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.escape-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #B8860B, #FFD700);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+.escape-wrap.low .escape-fill {
+  background: linear-gradient(90deg, #B71C1C, #E53935);
+  animation: dangerFlash 0.7s ease infinite;
+}
+.escape-wrap.gain .escape-fill {
+  background: linear-gradient(90deg, #2E7D32, #66BB6A);
+  animation: gainFlash 0.6s ease;
+}
+@keyframes gainFlash {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.9); }
+}
+
+/* ================= 第三日 · 歌者号（星空主题） ================= */
+body[data-theme='space'] {
+  --bg-top: #0F1335;
+  --bg-bottom: #05060F;
+  --brown: #DDE6F0;
+  --card-back: #2A3560;
+  --card-border: #5C6FA8;
+  --gold: #8FB3FF;
+  --gold-dark: #6E8BFF;
+  color: #DDE6F0;
+  background: linear-gradient(180deg, #0F1335 0%, #05060F 100%) fixed;
+}
+body[data-theme='space']::before {
+  background: radial-gradient(circle, rgba(143, 179, 255, 0.14), transparent 70%);
+}
+body[data-theme='space'] .top-bar {
+  background: rgba(8, 10, 30, 0.82);
+}
+body[data-theme='space'] .top-title { color: #C7DAFF; }
+body[data-theme='space'] .home-btn,
+body[data-theme='space'] .mute-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(143, 179, 255, 0.3);
+  color: #DDE6F0;
+}
+body[data-theme='space'] .pair-count { color: #C7DAFF; }
+body[data-theme='space'] .select-head h1 {
+  background: linear-gradient(120deg, #8FB3FF, #C7DAFF, #8FB3FF);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body[data-theme='space'] .select-sub,
+body[data-theme='space'] .chapter-title,
+body[data-theme='space'] .gallery-title { color: #AFC3E8; }
+body[data-theme='space'] .level-btn {
+  background: linear-gradient(145deg, #232C55, #151B3E);
+  border-color: rgba(143, 179, 255, 0.25);
+  color: #C7DAFF;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+body[data-theme='space'] .level-btn.done {
+  background: linear-gradient(145deg, #1E4A5E, #123A4A);
+  border-color: #48C9B0;
+}
+body[data-theme='space'] .level-btn.locked {
+  background: rgba(255, 255, 255, 0.06);
+  color: #5C6FA8;
+}
+body[data-theme='space'] .card-front {
+  background: #F2F6FF;
+  border-color: #5C6FA8;
+}
+body[data-theme='space'] .card-back {
+  background:
+    radial-gradient(1px 1px at 18% 30%, rgba(255,255,255,0.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 55%, rgba(255,255,255,0.75) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 82%, rgba(255,255,255,0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 85% 22%, rgba(255,255,255,0.7) 50%, transparent 51%),
+    linear-gradient(160deg, #3A4A80, #1E2852);
+  border-color: rgba(143, 179, 255, 0.35);
+}
+/* 第三日 NPC：歌者号乘员（宇航员） */
+body[data-theme='space'] .grandma {
+  background: #0C1230;
+  border-color: rgba(143, 179, 255, 0.4);
+  box-shadow: 0 0 24px rgba(80, 120, 255, 0.25);
+}
+body[data-theme='space'] .yarn-counter {
+  background: rgba(8, 10, 30, 0.72);
+  border-color: rgba(143, 179, 255, 0.4);
+  color: #8FB3FF;
+}
+body[data-theme='space'] .speech-bubble {
+  /* 第三日：与第一天相同，气泡位于角色上方偏左 */
+  top: 12px;
+  left: -8px;
+  width: 150px;
+  background: rgba(10, 14, 40, 0.55);
+  color: #DDE6F0;
+  border-color: rgba(143, 179, 255, 0.3);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+body[data-theme='space'] .speech-bubble::after {
+  right: 26px; /* 与第一天相同，尾巴在气泡右下 */
+  left: auto;
+  border-top-color: rgba(10, 14, 40, 0.55);
+}
+body[data-theme='space'] .restart-btn {
+  background: rgba(80, 100, 160, 0.6);
+}
+body[data-theme='space'] .modal-content.win {
+  background: rgba(13, 18, 48, 0.96);
+  border-color: rgba(143, 179, 255, 0.55);
+  color: #DDE6F0;
+}
+body[data-theme='space'] .modal-content.win .btn-ghost {
+  border-color: rgba(143, 179, 255, 0.4);
+  color: #DDE6F0;
+}
+body[data-theme='space'] .btn-gold {
+  background: linear-gradient(90deg, #6E8BFF, #8FB3FF);
+  color: #0C1230;
+  box-shadow: 0 3px 12px rgba(80, 120, 255, 0.4);
+}
+body[data-theme='space'] .win-piece {
+  border-color: rgba(143, 179, 255, 0.4);
+}
+body[data-theme='space'] .toast {
+  background: rgba(5, 8, 26, 0.92);
+  color: #C7DAFF;
+}
+/* 第三日拼图 */
+body[data-theme='space'] .jigsaw-slot {
+  border-color: rgba(143, 179, 255, 0.4);
+  background-color: rgba(20, 28, 60, 0.4);
+}
+body[data-theme='space'] .jigsaw-piece {
+  border-color: rgba(143, 179, 255, 0.4);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+body[data-theme='space'] .jigsaw-piece.locked {
+  background: rgba(255, 255, 255, 0.07);
+  border-style: dashed;
+  border-color: rgba(143, 179, 255, 0.3);
+  color: #5C6FA8;
+}
+body[data-theme='space'] .jigsaw-thumb {
+  border-color: rgba(143, 179, 255, 0.35);
+  background-color: rgba(20, 28, 60, 0.4);
+  color: #5C6FA8;
+}
+
+/* ================= 第三日：舷窗星海 + 莫斯发信栏 ================= */
+.signal-area { text-align: center; margin-top: 8px; position: relative; z-index: 1; }
+.signal-canvas {
+  display: block;
+  margin: 0 auto;
+  width: min(96vw, 360px);
+  height: auto;
+  image-rendering: pixelated;
+  border-radius: 10px;
+  border: 1px solid rgba(143, 179, 255, 0.28);
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.6), 0 0 40px rgba(80, 120, 255, 0.12);
+}
+.morse-strip {
+  width: min(96vw, 360px);
+  margin: 8px auto 0;
+  background: rgba(8, 10, 30, 0.72);
+  border: 1px solid rgba(143, 179, 255, 0.3);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.morse-label {
+  font-size: 12px;
+  color: #9FB4D8;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.morse-label.sent { color: #7FE0A0; }
+.morse-code {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 2px 0;
+}
+.morse-char {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  animation: morsePop 0.45s ease;
+}
+@keyframes morsePop {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.morse-syms { display: inline-flex; align-items: center; }
+.morse-sym {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8FB3FF;
+  margin-right: 3px;
+  box-shadow: 0 0 7px rgba(143, 179, 255, 0.8);
+}
+.morse-sym.dash {
+  width: 17px;
+  height: 6px;
+  border-radius: 3px;
+}
+.morse-letter {
+  font-size: 11px;
+  font-weight: 700;
+  color: #E4EEFF;
+  line-height: 1;
+}
+.morse-progress {
+  font-size: 11px;
+  color: #7C93C4;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  font-family: monospace;
+}
+
+/* ================= 第四日 · 永夜都（颂歌→血书） ================= */
+body[data-theme='hymn'] {
+  --bg-top: #2A0E0E;
+  --bg-bottom: #150505;
+  --brown: #EAD9A8;
+  --card-back: #4A1414;
+  --card-border: #B8860B;
+  --gold: #FFD700;
+  --gold-dark: #B8860B;
+  color: #EAD9A8;
+  background: linear-gradient(180deg, #2A0E0E 0%, #150505 100%) fixed;
+}
+body[data-theme='hymn']::before {
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.10), transparent 70%);
+}
+body[data-theme='hymn'] .top-bar { background: rgba(21, 5, 5, 0.85); }
+body[data-theme='hymn'] .top-title { color: #FFD700; }
+body[data-theme='hymn'] .home-btn,
+body[data-theme='hymn'] .mute-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 215, 0, 0.35);
+  color: #FFD700;
+}
+body[data-theme='hymn'] .pair-count { color: #E6C97A; }
+body[data-theme='hymn'] .select-head h1 {
+  background: linear-gradient(120deg, #FFD700, #FFE082, #FFD700);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body[data-theme='hymn'] .select-sub,
+body[data-theme='hymn'] .chapter-title,
+body[data-theme='hymn'] .gallery-title { color: #D8BE8A; }
+body[data-theme='hymn'] .level-btn {
+  background: linear-gradient(145deg, #4A1414, #2A0E0E);
+  border-color: rgba(255, 215, 0, 0.3);
+  color: #FFE082;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+body[data-theme='hymn'] .level-btn.done {
+  background: linear-gradient(145deg, #3A2A08, #2A1C05);
+  border-color: #FFD700;
+}
+body[data-theme='hymn'] .level-btn.locked {
+  background: rgba(255, 255, 255, 0.06);
+  color: #7A5A2A;
+}
+body[data-theme='hymn'] .card-front {
+  background: #FFF8E7;
+  border-color: #B8860B;
+}
+body[data-theme='hymn'] .card-back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 215, 0, 0.10) 0 4px, transparent 4px 9px),
+    #4A1414;
+  border-color: rgba(0, 0, 0, 0.4);
+}
+/* 第四日 NPC：诗人 */
+body[data-theme='hymn'] .grandma {
+  background: #1A0808;
+  border-color: rgba(255, 215, 0, 0.4);
+  box-shadow: 0 0 22px rgba(255, 215, 0, 0.18);
+}
+body[data-theme='hymn'] .yarn-counter {
+  background: rgba(0, 0, 0, 0.55);
+  border-color: rgba(255, 215, 0, 0.4);
+  color: #FFD700;
+}
+body[data-theme='hymn'] .speech-bubble {
+  top: 12px;
+  left: -8px;
+  width: 150px;
+  background: rgba(24, 8, 8, 0.92);
+  color: #FFE9C7;
+  border-color: rgba(255, 215, 0, 0.45);
+}
+body[data-theme='hymn'] .speech-bubble::after {
+  right: 26px;
+  left: auto;
+  border-top-color: rgba(24, 8, 8, 0.92);
+}
+body[data-theme='hymn'] .restart-btn {
+  background: rgba(180, 120, 30, 0.6);
+}
+body[data-theme='hymn'] .modal-content.win {
+  background: rgba(24, 8, 8, 0.96);
+  border-color: rgba(255, 215, 0, 0.55);
+  color: #FFE9C7;
+}
+body[data-theme='hymn'] .modal-content.win .btn-ghost {
+  border-color: rgba(255, 215, 0, 0.4);
+  color: #FFE9C7;
+}
+body[data-theme='hymn'] .btn-gold { color: #3A2600; }
+body[data-theme='hymn'] .toast {
+  background: rgba(0, 0, 0, 0.88);
+  color: #FFD700;
+}
+/* 第四日拼图 */
+body[data-theme='hymn'] .jigsaw-slot {
+  border-color: rgba(255, 215, 0, 0.4);
+  background-color: rgba(42, 14, 14, 0.4);
+}
+body[data-theme='hymn'] .jigsaw-piece {
+  border-color: rgba(255, 215, 0, 0.4);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+body[data-theme='hymn'] .jigsaw-piece.locked {
+  background: rgba(255, 255, 255, 0.07);
+  border-style: dashed;
+  border-color: rgba(255, 215, 0, 0.3);
+  color: #7A5A2A;
+}
+body[data-theme='hymn'] .jigsaw-thumb {
+  border-color: rgba(255, 215, 0, 0.35);
+  background-color: rgba(42, 14, 14, 0.4);
+  color: #7A5A2A;
+}
+
+/* 第四日：永夜都诗册画布（颂歌→血书，位于牌阵正上方） */
+.hymn-area { text-align: center; margin-top: 8px; position: relative; z-index: 1; }
+.hymn-canvas {
+  display: block;
+  margin: 0 auto;
+  width: min(96vw, 360px);
+  height: auto;
+  image-rendering: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(184, 134, 11, 0.5);
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 215, 0, 0.12);
+}
+
+/* ================= 第五日 · 灵台（古镜拭雾） ================= */
+body[data-theme='mirror'] {
+  --bg-top: #9FB2C8;
+  --bg-bottom: #DFE7EF;
+  --brown: #5A6B7D;
+  --card-back: #C0C0C0;
+  --card-border: #B0BCC8;
+  --gold: #8B7D6B;
+  --gold-dark: #6B5E4E;
+  color: #4A5563;
+  background: linear-gradient(180deg, #9FB2C8 0%, #DFE7EF 100%) fixed;
+}
+body[data-theme='mirror']::before {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+}
+body[data-theme='mirror'] .top-bar { background: rgba(210, 222, 234, 0.85); }
+body[data-theme='mirror'] .top-title { color: #4A5563; }
+body[data-theme='mirror'] .home-btn,
+body[data-theme='mirror'] .mute-btn {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(90, 100, 110, 0.3);
+  color: #4A5563;
+}
+body[data-theme='mirror'] .pair-count { color: #5A6B7D; }
+body[data-theme='mirror'] .select-head h1 {
+  background: linear-gradient(120deg, #5A6B7D, #8B9BB0, #5A6B7D);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body[data-theme='mirror'] .select-sub,
+body[data-theme='mirror'] .chapter-title,
+body[data-theme='mirror'] .gallery-title { color: #6E8094; }
+body[data-theme='mirror'] .level-btn {
+  background: linear-gradient(145deg, #EAF0F6, #C7D3E0);
+  border-color: rgba(90, 100, 110, 0.35);
+  color: #5A6B7D;
+  box-shadow: 0 2px 5px rgba(90, 100, 110, 0.18);
+}
+body[data-theme='mirror'] .level-btn.done {
+  background: linear-gradient(145deg, #E8F6EC, #C9E8D2);
+  border-color: #81C784;
+}
+body[data-theme='mirror'] .level-btn.locked {
+  background: rgba(120, 130, 140, 0.14);
+  color: #9AA8B5;
+}
+body[data-theme='mirror'] .card-front {
+  background: linear-gradient(145deg, #FFFFFF, #E6EDF5);
+  border-color: rgba(120, 130, 140, 0.45);
+}
+body[data-theme='mirror'] .card-back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28) 0 4px, transparent 4px 9px),
+    #C0C0C0;
+  border-color: rgba(120, 130, 140, 0.5);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.45),
+    0 2px 6px rgba(90, 100, 110, 0.25);
+}
+body[data-theme='mirror'] .restart-btn {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(90, 100, 110, 0.35);
+  color: #5A6B7D;
+}
+body[data-theme='mirror'] .toast {
+  background: rgba(90, 100, 110, 0.88);
+  color: #FFFFFF;
+}
+/* 灵台：无 NPC、无对话、无计数 —— 只剩一面镜子 */
+body[data-theme='mirror'] .npc,
+body[data-theme='mirror'] .yarn-counter { display: none !important; }
+
+/* 第五日：古镜画布（拭雾见己，位于牌阵正上方） */
+.mirror-area { text-align: center; margin-top: 8px; position: relative; z-index: 1; }
+.mirror-canvas {
+  display: block;
+  margin: 0 auto;
+  width: min(85vw, 340px);
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* ================= 第六日 · 女孩（窗外桑葚树） ================= */
+body[data-theme='mulberry'] {
+  --bg-top: #1A1A2E;
+  --bg-bottom: #2D3561;
+  --brown: #E8D5F0;
+  --card-back: #D1C4E9;
+  --card-border: #B9A6D9;
+  --gold: #8E24AA;
+  --gold-dark: #6A1B9A;
+  color: #E8D5F0;
+  background: linear-gradient(180deg, #1A1A2E 0%, #2D3561 100%) fixed;
+}
+body[data-theme='mulberry']::before {
+  background: radial-gradient(circle, rgba(156, 91, 184, 0.16), transparent 70%);
+}
+body[data-theme='mulberry'] .top-bar { background: rgba(26, 26, 46, 0.85); }
+body[data-theme='mulberry'] .top-title { color: #E8D5F0; }
+body[data-theme='mulberry'] .home-btn,
+body[data-theme='mulberry'] .mute-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(216, 191, 233, 0.35);
+  color: #E8D5F0;
+}
+body[data-theme='mulberry'] .pair-count { color: #D8C4E8; }
+body[data-theme='mulberry'] .select-head h1 {
+  background: linear-gradient(120deg, #CE93D8, #E1BEE7, #CE93D8);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body[data-theme='mulberry'] .select-sub,
+body[data-theme='mulberry'] .chapter-title,
+body[data-theme='mulberry'] .gallery-title { color: #C7AEDD; }
+body[data-theme='mulberry'] .level-btn {
+  background: linear-gradient(145deg, #2D2A50, #1A1A2E);
+  border-color: rgba(216, 191, 233, 0.3);
+  color: #E1BEE7;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+body[data-theme='mulberry'] .level-btn.done {
+  background: linear-gradient(145deg, #3A2A4E, #2A1C38);
+  border-color: #CE93D8;
+}
+body[data-theme='mulberry'] .level-btn.locked {
+  background: rgba(255, 255, 255, 0.06);
+  color: #7A6A8A;
+}
+body[data-theme='mulberry'] .card-front {
+  background: #FFFFFF;
+  border-color: rgba(120, 100, 140, 0.35);
+}
+body[data-theme='mulberry'] .card-back {
+  background:
+    radial-gradient(circle at 28% 30%, rgba(74, 20, 140, 0.28) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 72% 62%, rgba(74, 20, 140, 0.22) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 45% 85%, rgba(74, 20, 140, 0.24) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 62% 18%, rgba(74, 20, 140, 0.2) 0 2px, transparent 2.5px),
+    #D1C4E9;
+  border-color: rgba(106, 27, 154, 0.45);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.3),
+    0 2px 6px rgba(30, 10, 50, 0.35);
+}
+/* 配对成功：淡紫色光晕 */
+body[data-theme='mulberry'] .card.glow .card-inner {
+  box-shadow: 0 0 22px 8px rgba(156, 91, 184, 0.75);
+}
+/* 第六日 NPC：女孩（像素图，圆形头像） */
+body[data-theme='mulberry'] .grandma {
+  background: #2D3561;
+  border-color: rgba(206, 147, 216, 0.5);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 22px rgba(156, 91, 184, 0.25);
+}
+body[data-theme='mulberry'] .speech-bubble {
+  background: rgba(255, 255, 255, 0.95);
+  color: #5D4037;
+  border-color: rgba(206, 147, 216, 0.5);
+}
+body[data-theme='mulberry'] .speech-bubble::after {
+  right: 26px;
+  left: auto;
+  border-top-color: rgba(255, 255, 255, 0.95);
+}
+body[data-theme='mulberry'] .yarn-counter {
+  background: rgba(26, 26, 46, 0.6);
+  border-color: rgba(206, 147, 216, 0.35);
+  color: #E1BEE7;
+}
+body[data-theme='mulberry'] .restart-btn {
+  background: rgba(90, 70, 120, 0.55);
+  border-color: rgba(206, 147, 216, 0.4);
+  color: #E1BEE7;
+}
+body[data-theme='mulberry'] .toast {
+  background: rgba(20, 14, 40, 0.9);
+  color: #E1BEE7;
+}
+body[data-theme='mulberry'] .modal-content.win {
+  background: rgba(26, 20, 48, 0.96);
+  border-color: rgba(206, 147, 216, 0.5);
+  color: #F3E5F5;
+}
+body[data-theme='mulberry'] .modal-content.win .btn-ghost {
+  border-color: rgba(206, 147, 216, 0.4);
+  color: #F3E5F5;
+}
+body[data-theme='mulberry'] .btn-gold { color: #3A1030; }
+
+/* 第六日：窗外桑葚树画布（木窗 + 天气，位于牌阵正上方） */
+.window-area { text-align: center; margin-top: 8px; position: relative; z-index: 1; }
+.window-canvas {
+  display: block;
+  margin: 0 auto;
+  width: min(96vw, 360px);
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
